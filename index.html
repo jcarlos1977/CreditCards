@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- maximum-scale=1 evita el zoom al tocar un input en el teléfono -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a3fa8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Mi Tarjeta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- ===================== CARGANDO ===================== -->
+  <div id="pantallaCarga" class="carga">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- ===================== LOGIN ===================== -->
+  <div id="pantallaLogin" class="login oculto">
+
+    <aside class="login-marca">
+      <div class="marca-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+      </div>
+      <h1 data-i18n="appNombre">Mi Tarjeta</h1>
+      <p class="marca-lema" data-i18n="loginLema"></p>
+      <ul class="marca-lista">
+        <li><span class="check">✓</span><span data-i18n="feat1"></span></li>
+        <li><span class="check">✓</span><span data-i18n="feat2"></span></li>
+        <li><span class="check">✓</span><span data-i18n="feat3"></span></li>
+        <li><span class="check">✓</span><span data-i18n="feat4"></span></li>
+      </ul>
+      <div class="marca-tarjeta" aria-hidden="true">
+        <div class="mt-chip"></div>
+        <div class="mt-num">•••• •••• •••• ••••</div>
+        <div class="mt-pie"><span>CREDIT</span><span>2026</span></div>
+      </div>
+    </aside>
+
+    <main class="login-panel">
+      <div class="login-top">
+        <button type="button" class="btn-idioma" data-accion="idioma">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+          <span class="idioma-txt">EN</span>
+        </button>
+      </div>
+
+      <div class="login-caja">
+
+        <!-- Entrar -->
+        <form id="formEntrar" class="form-auth" novalidate>
+          <h2 data-i18n="entrarTitulo"></h2>
+          <p class="auth-sub" data-i18n="entrarSub"></p>
+
+          <div class="campo">
+            <label for="entrarCorreo" data-i18n="correo"></label>
+            <input type="email" id="entrarCorreo" autocomplete="email" required>
+          </div>
+          <div class="campo">
+            <label for="entrarPass" data-i18n="contrasena"></label>
+            <div class="pass">
+              <input type="password" id="entrarPass" autocomplete="current-password" required>
+              <button type="button" class="ver-pass" data-ver="entrarPass" aria-label="ver">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="auth-fila">
+            <a href="#" class="link" data-ir="olvido" data-i18n="olvide"></a>
+          </div>
+
+          <p class="auth-error" id="errorEntrar"></p>
+          <button type="submit" class="btn btn-grande" data-i18n="btnEntrar"></button>
+
+
+          <p class="auth-cambio" data-i18n="pideAcceso"></p>
+        </form>
+
+
+        <!-- Olvidé contraseña -->
+        <form id="formOlvido" class="form-auth oculto" novalidate>
+          <h2 data-i18n="olvidoTitulo"></h2>
+          <p class="auth-sub" data-i18n="olvidoSub"></p>
+
+          <div class="campo">
+            <label for="olvCorreo" data-i18n="correo"></label>
+            <input type="email" id="olvCorreo" autocomplete="email" required>
+          </div>
+
+          <p class="auth-error" id="errorOlvido"></p>
+          <p class="auth-ok" id="okOlvido"></p>
+          <button type="submit" class="btn btn-grande" data-i18n="btnEnviarEnlace"></button>
+
+          <p class="auth-cambio"><a href="#" class="link" data-ir="entrar" data-i18n="volverEntrar"></a></p>
+        </form>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================== APP ===================== -->
+  <div id="pantallaApp" class="app oculto">
+
+    <!-- Menú: abajo en teléfono, a la izquierda en computadora -->
+    <nav class="nav">
+      <div class="nav-marca">
+        <div class="marca-logo chico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        </div>
+        <span data-i18n="appNombre"></span>
+      </div>
+
+      <button type="button" class="nav-btn activo" data-vista="inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span data-i18n="navInicio"></span>
+      </button>
+      <button type="button" class="nav-btn" data-vista="movimientos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span data-i18n="navMovimientos"></span>
+      </button>
+      <button type="button" class="nav-btn" data-vista="config">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span data-i18n="navConfig"></span>
+      </button>
+
+      <button type="button" class="nav-btn oculto" data-vista="admin" id="navAdmin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+        <span data-i18n="navAdmin"></span>
+      </button>
+
+      <button type="button" class="nav-btn nav-salir" data-accion="salir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span data-i18n="salir"></span>
+      </button>
+    </nav>
+
+    <!-- Barra de arriba -->
+    <header class="topbar">
+      <div class="topbar-marca">
+        <div class="marca-logo chico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        </div>
+        <span data-i18n="appNombre"></span>
+      </div>
+      <h1 class="topbar-titulo" id="tituloVista"></h1>
+      <div class="topbar-acciones">
+        <span class="sync" id="estadoSync"></span>
+        <button type="button" class="btn-idioma" data-accion="idioma">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+          <span class="idioma-txt">EN</span>
+        </button>
+        <div class="usuario">
+          <span class="avatar" id="avatar">?</span>
+          <span class="usuario-nombre" id="nombreUsuario"></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="contenido">
+
+      <!-- ========== INICIO ========== -->
+      <section id="vistaInicio" class="vista">
+
+        <div id="avisoCorte" class="aviso oculto">
+          <div><strong data-i18n="avisoCorteTitulo"></strong> <span data-i18n="avisoCorteTexto"></span></div>
+          <button type="button" class="btn btn-sec" id="btnIrConfig" data-i18n="btnPonerCorte"></button>
+        </div>
+
+        <div class="tarjetas">
+          <div class="tarjeta destacada">
+            <span class="etq" data-i18n="saldoActual"></span>
+            <span class="valor" id="resSaldo">$0.00</span>
+            <span class="nota" id="usoNota"></span>
+            <div class="barra-uso"><div class="barra-relleno" id="usoBarra"></div></div>
+            <span class="nota"><span data-i18n="creditoUsado"></span>: <strong id="usoPorc">0%</strong></span>
+          </div>
+          <div class="tarjeta">
+            <span class="etq" data-i18n="disponible"></span>
+            <span class="valor" id="resDisponible">$0.00</span>
+          </div>
+          <div class="tarjeta">
+            <span class="etq" data-i18n="interesCiclo"></span>
+            <span class="valor rojo" id="resInteres">$0.00</span>
+            <span class="nota" id="resInteresNota"></span>
+          </div>
+          <div class="tarjeta">
+            <span class="etq" data-i18n="proximoCorte"></span>
+            <span class="valor" id="resCorte">—</span>
+            <span class="nota" id="resCorteNota"></span>
+          </div>
+        </div>
+
+        <div class="grid-inicio">
+
+          <section class="panel">
+            <h2 data-i18n="agregarMov"></h2>
+            <form id="formMovimiento" autocomplete="off">
+              <div class="tipo-toggle">
+                <label class="activo"><input type="radio" name="tipo" value="gasto" checked><span data-i18n="gasto"></span></label>
+                <label><input type="radio" name="tipo" value="pago"><span data-i18n="pago"></span></label>
+              </div>
+              <div class="dos-col">
+                <div class="campo">
+                  <label for="movFecha" data-i18n="fecha"></label>
+                  <input type="date" id="movFecha" required>
+                </div>
+                <div class="campo">
+                  <label for="movMonto" data-i18n="cantidad"></label>
+                  <input type="number" id="movMonto" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required>
+                </div>
+              </div>
+              <div class="campo" id="campoCategoria">
+                <label for="movCategoria" data-i18n="categoria"></label>
+                <select id="movCategoria"></select>
+              </div>
+              <div class="campo">
+                <label for="movDescripcion" data-i18n="descripcion"></label>
+                <input type="text" id="movDescripcion" maxlength="80" data-i18n-ph="descPh">
+              </div>
+              <button type="submit" class="btn" data-i18n="guardar"></button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2 data-i18n="planPago"></h2>
+            <div class="campo">
+              <label for="pagoPlaneado" data-i18n="cuantoPagar"></label>
+              <input type="number" id="pagoPlaneado" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+            </div>
+            <div class="filas" id="planResultados"></div>
+            <p class="nota mensaje" id="planMensaje"></p>
+            <p class="nota" data-i18n="planNota"></p>
+          </section>
+
+          <section class="panel">
+            <h2 data-i18n="porCategoria"></h2>
+            <p class="nota periodo" id="catPeriodo"></p>
+            <div id="listaCategorias"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-titulo">
+              <h2 data-i18n="recientes"></h2>
+              <a href="#" class="link" id="linkVerTodos" data-i18n="verTodos"></a>
+            </div>
+            <div id="listaRecientes"></div>
+          </section>
+
+        </div>
+      </section>
+
+      <!-- ========== MOVIMIENTOS ========== -->
+      <section id="vistaMovimientos" class="vista oculto">
+        <section class="panel">
+          <div class="filtros">
+            <div class="campo buscar">
+              <input type="search" id="filtroTexto" data-i18n-ph="buscar">
+            </div>
+            <div class="campo">
+              <select id="filtroCategoria"></select>
+            </div>
+            <div class="campo">
+              <select id="filtroMes"></select>
+            </div>
+          </div>
+          <div class="totales-filtro" id="totalesFiltro"></div>
+          <div id="listaMovimientos"></div>
+        </section>
+      </section>
+
+      <!-- ========== AJUSTES ========== -->
+      <section id="vistaConfig" class="vista oculto">
+        <div class="grid-config">
+
+          <section class="panel">
+            <h2 data-i18n="cfgTarjeta"></h2>
+            <form id="formConfig" autocomplete="off">
+              <div class="campo">
+                <label for="cfgApr" data-i18n="apr"></label>
+                <input type="number" id="cfgApr" step="0.01" min="0" inputmode="decimal" required>
+              </div>
+              <div class="campo">
+                <label for="cfgLimite" data-i18n="limite"></label>
+                <input type="number" id="cfgLimite" step="0.01" min="0" inputmode="decimal" required>
+              </div>
+              <div class="campo">
+                <label for="cfgCorte" data-i18n="fechaCorte"></label>
+                <input type="date" id="cfgCorte">
+              </div>
+              <div class="campo">
+                <label for="cfgPago" data-i18n="fechaPago"></label>
+                <input type="date" id="cfgPago">
+              </div>
+              <div class="campo">
+                <label for="cfgSaldoInicial" data-i18n="saldoInicial"></label>
+                <input type="number" id="cfgSaldoInicial" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+              </div>
+              <button type="submit" class="btn" data-i18n="guardarConfig"></button>
+            </form>
+          </section>
+
+          <div class="col-config">
+            <section class="panel">
+              <h2 data-i18n="cfgCuenta"></h2>
+              <div class="cuenta-info">
+                <span class="avatar grande" id="avatarGrande">?</span>
+                <div>
+                  <div class="cuenta-nombre" id="cuentaNombre"></div>
+                  <div class="nota" id="cuentaCorreo"></div>
+                </div>
+              </div>
+              <form id="formNombre" autocomplete="off">
+                <div class="campo">
+                  <label for="cfgNombre" data-i18n="nombre"></label>
+                  <input type="text" id="cfgNombre" maxlength="40">
+                </div>
+                <button type="submit" class="btn btn-sec" data-i18n="btnGuardarNombre"></button>
+              </form>
+              <div class="fila-idioma">
+                <span data-i18n="idiomaLabel"></span>
+                <div class="segmento">
+                  <button type="button" data-idioma="es">Español</button>
+                  <button type="button" data-idioma="en">English</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-peligro" data-accion="salir" data-i18n="salir"></button>
+            </section>
+
+            <section class="panel">
+              <h2 data-i18n="respaldo"></h2>
+              <p class="nota" data-i18n="respaldoNota"></p>
+              <div class="botones">
+                <button type="button" id="btnExportar" class="btn btn-sec" data-i18n="exportar"></button>
+                <label class="btn btn-sec">
+                  <span data-i18n="importar"></span>
+                  <input type="file" id="inputImportar" accept=".json,application/json" hidden>
+                </label>
+                <button type="button" id="btnBorrarTodo" class="btn btn-peligro" data-i18n="borrarTodo"></button>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========== ADMINISTRADOR (solo lo ve el admin) ========== -->
+      <section id="vistaAdmin" class="vista oculto">
+        <div class="grid-config">
+
+          <section class="panel">
+            <h2 data-i18n="adminNuevo"></h2>
+            <form id="formNuevoUsuario" autocomplete="off" novalidate>
+              <div class="campo">
+                <label for="nuevoNombre" data-i18n="nombre"></label>
+                <input type="text" id="nuevoNombre" maxlength="40" autocomplete="off">
+              </div>
+              <div class="campo">
+                <label for="nuevoCorreo" data-i18n="correo"></label>
+                <input type="email" id="nuevoCorreo" autocomplete="off">
+              </div>
+              <div class="campo">
+                <label for="nuevoPass" data-i18n="passTemporal"></label>
+                <div class="pass-generar">
+                  <input type="text" id="nuevoPass" autocomplete="new-password" minlength="6">
+                  <button type="button" class="btn btn-sec" id="btnGenerarPass" data-i18n="generar"></button>
+                </div>
+                <small class="ayuda" data-i18n="passMin"></small>
+              </div>
+              <div class="campo">
+                <label for="nuevoRol" data-i18n="rol"></label>
+                <select id="nuevoRol">
+                  <option value="usuario" data-i18n="rolUsuario"></option>
+                  <option value="admin" data-i18n="rolAdmin"></option>
+                </select>
+              </div>
+              <p class="auth-error" id="errorNuevo"></p>
+              <button type="submit" class="btn" data-i18n="btnCrearCliente"></button>
+            </form>
+            <p class="nota nota-admin" data-i18n="adminNota"></p>
+          </section>
+
+          <section class="panel">
+            <h2 data-i18n="adminLista"></h2>
+            <div id="listaUsuarios"></div>
+          </section>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+  <!-- App -->
+  <script src="firebase-config.js"></script>
+  <script src="idioma.js"></script>
+  <script src="datos.js"></script>
+  <script src="calculos.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin.js"></script>
+  <script src="interfaz.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

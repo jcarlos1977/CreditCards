@@ -183,6 +183,10 @@ const TEXTOS = {
     confirmEliminar: '¿Eliminar a {c} de la lista? Ya no podrá entrar. Sus datos no se borran.',
     eliminadoOk: 'Eliminado de la lista',
 
+    actTitulo: 'Hay una nueva versión',
+    actTexto: 'Se agregaron mejoras a la app. Actualiza para seguir usándola; tus datos no se pierden.',
+    actBoton: 'Actualizar ahora',
+
     cat_comida: 'Comida',
     cat_gasolina: 'Gasolina',
     cat_electronicos: 'Electrónicos',
@@ -373,6 +377,10 @@ const TEXTOS = {
     enlaceEnviadoA: 'Link sent to {c}',
     confirmEliminar: 'Remove {c} from the list? They will no longer be able to sign in. Their data is not deleted.',
     eliminadoOk: 'Removed from the list',
+
+    actTitulo: 'A new version is available',
+    actTexto: 'The app has been improved. Update to keep using it; your data is safe.',
+    actBoton: 'Update now',
 
     cat_comida: 'Food',
     cat_gasolina: 'Gas',

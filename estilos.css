@@ -825,3 +825,46 @@ svg { width: 20px; height: 20px; flex-shrink: 0; }
 .insignia.admin { background: #fff4cc; color: #8a6100; }
 .insignia.activo { background: #e7f8ee; color: var(--verde); }
 .insignia.inactivo { background: var(--rojo-claro); color: var(--rojo); }
+
+/* ================= AVISO DE ACTUALIZACIÓN ================= */
+.actualizacion {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(10, 20, 45, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.actualizacion-caja {
+  width: 100%;
+  max-width: 380px;
+  background: var(--blanco);
+  border-radius: 20px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.actualizacion-icono {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--azul-claro);
+  color: var(--azul-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.actualizacion-icono svg { width: 28px; height: 28px; }
+.actualizacion-caja h2 { font-size: 1.25rem; font-weight: 800; }
+.actualizacion-caja p { color: var(--gris); font-size: .95rem; }
+.actualizacion-caja .btn { margin-top: 10px; }
+.version-app { margin-top: 14px; text-align: center; }

@@ -71,6 +71,7 @@ function actualizarTituloVista() {
 
 function mostrarMenuAdmin(esAdmin) {
   $('navAdmin').classList.toggle('oculto', !esAdmin);
+  $('enlaceCiti').classList.toggle('oculto', !esAdmin);
   if (!esAdmin && vistaActual === 'admin') mostrarVista('inicio');
 }
 

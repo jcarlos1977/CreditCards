@@ -210,6 +210,9 @@ const TEXTOS = {
     exportando: 'Preparando el reporte…',
     excelListo: 'Reporte de Excel listo',
 
+    citiTitulo: 'Abrir mi cuenta Best Buy (Citi)',
+    citiSub: 'Para ver tu estado de cuenta o hacer un pago. Tu usuario y contraseña los guarda tu teléfono, no esta app.',
+
     cat_comida: 'Comida',
     cat_gasolina: 'Gasolina',
     cat_electronicos: 'Electrónicos',
@@ -427,6 +430,9 @@ const TEXTOS = {
     xlSaldoNeto: 'Purchases minus payments',
     exportando: 'Preparing the report…',
     excelListo: 'Excel report ready',
+
+    citiTitulo: 'Open my Best Buy account (Citi)',
+    citiSub: 'To see your statement or make a payment. Your phone keeps your username and password, not this app.',
 
     cat_comida: 'Food',
     cat_gasolina: 'Gas',

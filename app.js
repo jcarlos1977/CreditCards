@@ -258,22 +258,16 @@ function conectarApp() {
   });
 
   // Respaldo
-  $('btnExportar').addEventListener('click', () => {
-    exportarDatos();
-    mostrarAviso(t('respaldoDescargado'));
-  });
-
-  $('inputImportar').addEventListener('change', async e => {
-    const archivo = e.target.files[0];
-    e.target.value = '';
-    if (!archivo) return;
-    if (!confirm(t('importarConfirm'))) return;
-    try {
-      await importarDatos(archivo);
-      mostrarAviso(t('importados'));
-    } catch (err) {
-      mostrarAviso(t('archivoInvalido'));
-    }
+  $('btnExportar').addEventListener('click', async e => {
+    await conCarga(e.currentTarget, async () => {
+      try {
+        const resultado = await exportarExcel();
+        if (resultado !== 'cancelado') mostrarAviso(t('excelListo'));
+      } catch (err) {
+        console.error(err);
+        mostrarAviso(t('err_general'));
+      }
+    });
   });
 
   $('btnBorrarTodo').addEventListener('click', async () => {

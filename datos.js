@@ -197,48 +197,6 @@ async function borrarTodo() {
   await refUsuario().set({ config: configInicial() }, { merge: true });
 }
 
-function exportarDatos() {
-  const copia = {
-    config: estado.config,
-    movimientos: estado.movimientos.map(({ id, ...resto }) => resto)
-  };
-  const blob = new Blob([JSON.stringify(copia, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `mi-tarjeta-${hoyISO()}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function leerArchivo(archivo) {
-  return new Promise((resolver, rechazar) => {
-    const lector = new FileReader();
-    lector.onload = () => {
-      try {
-        const d = JSON.parse(lector.result);
-        if (!d || typeof d !== 'object' || !Array.isArray(d.movimientos)) {
-          throw new Error('formato');
-        }
-        resolver(d);
-      } catch (e) {
-        rechazar(e);
-      }
-    };
-    lector.onerror = () => rechazar(lector.error);
-    lector.readAsText(archivo);
-  });
-}
-
-async function importarDatos(archivo) {
-  const d = await leerArchivo(archivo);
-  await borrarTodosLosMovimientos();
-  await subirMovimientos(d.movimientos);
-  await refUsuario().set({ config: Object.assign(configInicial(), d.config || {}) }, { merge: true });
-}
-
 // ----- Datos de la versión anterior (sin Firebase) -----
 // Se borran del aparato y NUNCA se ofrecen a ninguna cuenta,
 // porque en un aparato compartido podrían ser de otra persona.

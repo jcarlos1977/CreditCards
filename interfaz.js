@@ -140,15 +140,14 @@ function llenarConfig() {
 function renderResumen(r) {
   // Saldo como lo muestra la tarjeta real (sin lo que está en proceso)
   $('resSaldo').textContent = dinero(r.saldoPublicado);
+  // Tarjeta aparte: saldo contando lo que está en proceso
   const hayPend = r.pendCantidad > 0;
-  $('resPendiente').classList.toggle('oculto', !hayPend);
-  if (hayPend) {
-    const neto = r.pendGastos - r.pendPagos;
-    $('resPendiente').textContent = t('resPendiente', {
-      x: (neto < 0 ? '−' : '+') + dinero(Math.abs(neto)),
-      y: dinero(r.saldo)
-    });
-  }
+  const neto = r.pendGastos - r.pendPagos;
+  $('resSaldoTotal').textContent = dinero(r.saldo);
+  $('tarjetaPendiente').classList.toggle('activa', hayPend);
+  $('resPendiente').textContent = hayPend
+    ? t('resPendiente', { x: (neto < 0 ? '−' : '+') + dinero(Math.abs(neto)), n: r.pendCantidad })
+    : t('nadaEnProceso');
   renderAlertaPendientes(r);
 
   $('resDisponible').textContent = dinero(r.disponible);
@@ -274,11 +273,15 @@ function tablaMovimientos(movs) {
     const insignia = pendiente
       ? `<span class="insignia pendiente">${escaparHTML(textoDiasPendiente(m))}</span>`
       : '';
+    // En proceso: botón verde ✓ para marcarlo procesado.
+    // Procesado: botón de reloj para regresarlo a "En proceso".
     const botonProcesar = pendiente
       ? `<button type="button" class="btn-procesar" data-procesar="${escaparHTML(m.id)}" title="${escaparHTML(t('marcarProcesado'))}" aria-label="${escaparHTML(t('marcarProcesado'))}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </button>`
-      : '';
+      : `<button type="button" class="btn-en-proceso" data-en-proceso="${escaparHTML(m.id)}" title="${escaparHTML(t('marcarEnProceso'))}" aria-label="${escaparHTML(t('marcarEnProceso'))}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>`;
     return `
       <tr class="${pendiente ? 'fila-pendiente' : ''}">
         <td class="c-fecha">${escaparHTML(fechaCorta(m.fecha))}</td>

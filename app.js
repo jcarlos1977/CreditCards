@@ -204,6 +204,13 @@ function conectarApp() {
           .catch(() => mostrarAviso(t('errorGuardar')));
         return;
       }
+      const enProceso = e.target.closest('[data-en-proceso]');
+      if (enProceso) {
+        cambiarEstadoMovimiento(enProceso.dataset.enProceso, 'pendiente')
+          .then(() => mostrarAviso(t('marcadoEnProceso')))
+          .catch(() => mostrarAviso(t('errorGuardar')));
+        return;
+      }
       const boton = e.target.closest('[data-borrar]');
       if (!boton) return;
       if (confirm(t('borrarConfirm'))) {

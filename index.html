@@ -127,6 +127,7 @@
       <button type="button" class="nav-btn" data-vista="movimientos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
         <span data-i18n="navMovimientos"></span>
+        <span class="nav-insignia oculto" id="navPendientes"></span>
       </button>
       <button type="button" class="nav-btn" data-vista="config">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -186,6 +187,12 @@
           <svg class="enlace-banco-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
         </a>
 
+        <!-- Alerta de movimientos en proceso -->
+        <div id="avisoPendientes" class="aviso aviso-pendiente oculto">
+          <div><strong id="pendTitulo"></strong> <span data-i18n="pendTexto"></span></div>
+          <button type="button" class="btn btn-sec" id="btnRevisarPend" data-i18n="pendRevisar"></button>
+        </div>
+
         <div id="avisoCorte" class="aviso oculto">
           <div><strong data-i18n="avisoCorteTitulo"></strong> <span data-i18n="avisoCorteTexto"></span></div>
           <button type="button" class="btn btn-sec" id="btnIrConfig" data-i18n="btnPonerCorte"></button>
@@ -195,6 +202,7 @@
           <div class="tarjeta destacada">
             <span class="etq" data-i18n="saldoActual"></span>
             <span class="valor" id="resSaldo">$0.00</span>
+            <span class="nota nota-pendiente oculto" id="resPendiente"></span>
             <span class="nota" id="usoNota"></span>
             <div class="barra-uso"><div class="barra-relleno" id="usoBarra"></div></div>
             <span class="nota"><span data-i18n="creditoUsado"></span>: <strong id="usoPorc">0%</strong></span>
@@ -242,6 +250,14 @@
                 <label for="movDescripcion" data-i18n="descripcion"></label>
                 <input type="text" id="movDescripcion" maxlength="80" data-i18n-ph="descPh">
               </div>
+              <label class="interruptor" for="movPendiente">
+                <input type="checkbox" id="movPendiente" checked>
+                <span class="interruptor-pista"></span>
+                <span class="interruptor-texto">
+                  <strong data-i18n="enProceso"></strong>
+                  <small data-i18n="enProcesoAyuda"></small>
+                </span>
+              </label>
               <button type="submit" class="btn" data-i18n="guardar"></button>
             </form>
           </section>
@@ -287,6 +303,10 @@
             <div class="campo">
               <select id="filtroMes"></select>
             </div>
+          </div>
+          <div class="barra-pendientes oculto" id="barraPendientes">
+            <span id="pendResumen"></span>
+            <button type="button" class="btn btn-mini btn-sec" id="btnTodosProcesados" data-i18n="marcarTodos"></button>
           </div>
           <div class="totales-filtro" id="totalesFiltro"></div>
           <div id="listaMovimientos"></div>

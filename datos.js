@@ -56,6 +56,8 @@ function normalizarMovimiento(m) {
     mov.categoria = '';
   }
   mov.descripcion = mov.descripcion || '';
+  // Los movimientos viejos (sin estado) cuentan como ya procesados
+  mov.estado = mov.estado === 'pendiente' ? 'pendiente' : 'publicado';
   mov.creadoMs = Number(mov.creadoMs) || 0;
   return mov;
 }
@@ -132,9 +134,30 @@ function agregarMovimiento(mov) {
     monto: mov.monto,
     categoria: mov.categoria || '',
     descripcion: mov.descripcion || '',
+    estado: mov.estado === 'pendiente' ? 'pendiente' : 'publicado',
     creadoMs: Date.now()
   };
   return refMovimientos().add(datos);
+}
+
+// Cambia un movimiento entre "En proceso" y "Procesado"
+function cambiarEstadoMovimiento(id, nuevoEstado) {
+  return refMovimientos().doc(id).update({
+    estado: nuevoEstado === 'pendiente' ? 'pendiente' : 'publicado',
+    procesadoMs: nuevoEstado === 'pendiente' ? 0 : Date.now()
+  });
+}
+
+// Marca como procesados todos los que están en proceso
+async function marcarTodosProcesados() {
+  const pendientes = estado.movimientos.filter(m => m.estado === 'pendiente');
+  for (let i = 0; i < pendientes.length; i += 400) {
+    const lote = db.batch();
+    pendientes.slice(i, i + 400).forEach(m => {
+      lote.update(refMovimientos().doc(m.id), { estado: 'publicado', procesadoMs: Date.now() });
+    });
+    await lote.commit();
+  }
 }
 
 function eliminarMovimiento(id) {

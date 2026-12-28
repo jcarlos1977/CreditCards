@@ -104,6 +104,7 @@ function llenarCategorias() {
 function llenarFiltros() {
   const cat = $('filtroCategoria');
   cat.innerHTML = `<option value="">${escaparHTML(t('todasCat'))}</option>` +
+    `<option value="__pendiente">${escaparHTML(t('filtroPendientes'))}</option>` +
     `<option value="__pago">${escaparHTML(t('totalPagos'))}</option>` +
     CATEGORIAS.map(c => `<option value="${c}">${escaparHTML(nombreCategoria(c))}</option>`).join('');
   cat.value = filtros.categoria;
@@ -137,7 +138,18 @@ function llenarConfig() {
 
 // ----- Resumen -----
 function renderResumen(r) {
-  $('resSaldo').textContent = dinero(r.saldo);
+  // Saldo como lo muestra la tarjeta real (sin lo que está en proceso)
+  $('resSaldo').textContent = dinero(r.saldoPublicado);
+  const hayPend = r.pendCantidad > 0;
+  $('resPendiente').classList.toggle('oculto', !hayPend);
+  if (hayPend) {
+    const neto = r.pendGastos - r.pendPagos;
+    $('resPendiente').textContent = t('resPendiente', {
+      x: (neto < 0 ? '−' : '+') + dinero(Math.abs(neto)),
+      y: dinero(r.saldo)
+    });
+  }
+  renderAlertaPendientes(r);
 
   $('resDisponible').textContent = dinero(r.disponible);
   $('resDisponible').classList.toggle('rojo', r.disponible < 0);
@@ -162,7 +174,34 @@ function renderResumen(r) {
   barra.style.width = porc + '%';
   barra.style.background = porc < 30 ? '#4ade80' : porc < 70 ? '#fbbf24' : '#f87171';
   $('usoPorc').textContent = Math.round(r.usoPorc) + '%';
-  $('usoNota').textContent = t('deLimite', { a: dinero(Math.max(0, r.saldo)), b: dinero(r.limite) });
+  $('usoNota').textContent = t('deLimite', { a: dinero(Math.max(0, r.limite - r.disponible)), b: dinero(r.limite) });
+}
+
+// ----- Movimientos en proceso -----
+function textoPendientes(r) {
+  const neto = r.pendGastos - r.pendPagos;
+  return t(r.pendCantidad === 1 ? 'pendTitulo1' : 'pendTituloN', {
+    n: r.pendCantidad,
+    x: dinero(Math.abs(neto))
+  });
+}
+
+function renderAlertaPendientes(r) {
+  const hay = r.pendCantidad > 0;
+  $('avisoPendientes').classList.toggle('oculto', !hay);
+  $('barraPendientes').classList.toggle('oculto', !hay);
+  $('navPendientes').classList.toggle('oculto', !hay);
+  if (!hay) return;
+  $('pendTitulo').textContent = textoPendientes(r);
+  $('pendResumen').textContent = textoPendientes(r);
+  $('navPendientes').textContent = r.pendCantidad > 9 ? '9+' : r.pendCantidad;
+}
+
+function textoDiasPendiente(m) {
+  const dias = Math.max(0, diasEntre(isoAFecha(m.fecha), hoySinHora()));
+  if (dias === 0) return t('pendHoy');
+  if (dias === 1) return t('pendDia');
+  return t('pendDias', { n: dias });
 }
 
 // ----- Plan de pago -----
@@ -231,13 +270,22 @@ function tablaMovimientos(movs) {
       ? `<span class="etiqueta pago">${escaparHTML(t('pago'))}</span>`
       : `<span class="etiqueta"><span class="punto cat-${m.categoria}"></span>${escaparHTML(nombreCategoria(m.categoria))}</span>`;
     const monto = esPago ? '−' + dinero(m.monto) : dinero(m.monto);
+    const pendiente = m.estado === 'pendiente';
+    const insignia = pendiente
+      ? `<span class="insignia pendiente">${escaparHTML(textoDiasPendiente(m))}</span>`
+      : '';
+    const botonProcesar = pendiente
+      ? `<button type="button" class="btn-procesar" data-procesar="${escaparHTML(m.id)}" title="${escaparHTML(t('marcarProcesado'))}" aria-label="${escaparHTML(t('marcarProcesado'))}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>`
+      : '';
     return `
-      <tr>
+      <tr class="${pendiente ? 'fila-pendiente' : ''}">
         <td class="c-fecha">${escaparHTML(fechaCorta(m.fecha))}</td>
-        <td class="c-desc">${escaparHTML(titulo)}</td>
+        <td class="c-desc"><span class="desc-texto">${escaparHTML(titulo)}</span>${insignia}</td>
         <td class="c-cat">${cat}</td>
         <td class="c-monto ${esPago ? 'verde' : ''}">${monto}</td>
-        <td class="c-borrar"><button type="button" class="btn-borrar" data-borrar="${escaparHTML(m.id)}" aria-label="×">
+        <td class="c-borrar">${botonProcesar}<button type="button" class="btn-borrar" data-borrar="${escaparHTML(m.id)}" aria-label="×">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
         </button></td>
       </tr>`;
@@ -268,7 +316,8 @@ function renderMovimientos() {
   const movs = ordenarMovimientos(estado.movimientos).filter(m => {
     if (filtros.mes && m.fecha.slice(0, 7) !== filtros.mes) return false;
     if (filtros.categoria === '__pago' && m.tipo !== 'pago') return false;
-    if (filtros.categoria && filtros.categoria !== '__pago' && m.categoria !== filtros.categoria) return false;
+    if (filtros.categoria === '__pendiente' && m.estado !== 'pendiente') return false;
+    if (filtros.categoria && !filtros.categoria.startsWith('__') && m.categoria !== filtros.categoria) return false;
     if (texto) {
       const donde = `${m.descripcion} ${m.tipo === 'pago' ? t('pago') : nombreCategoria(m.categoria)}`.toLowerCase();
       if (!donde.includes(texto)) return false;

@@ -69,6 +69,32 @@ function saldoEnFecha(iso) {
   return s;
 }
 
+// ----- Movimientos en proceso -----
+function esPendiente(m) {
+  return m.estado === 'pendiente';
+}
+
+// Saldo como lo muestra la tarjeta real (sin lo que está en proceso)
+function saldoPublicadoActual() {
+  let s = Number(estado.config.saldoInicial) || 0;
+  for (const m of estado.movimientos) {
+    if (!esPendiente(m)) s += efectoMovimiento(m);
+  }
+  return s;
+}
+
+function totalesPendientes() {
+  let gastos = 0, pagos = 0, cantidad = 0;
+  for (const m of estado.movimientos) {
+    if (!esPendiente(m)) continue;
+    cantidad++;
+    if (m.tipo === 'pago') pagos += Number(m.monto);
+    else gastos += Number(m.monto);
+  }
+  return { gastos, pagos, cantidad };
+}
+
+// Saldo con todo, incluyendo lo que está en proceso
 function saldoActual() {
   let s = Number(estado.config.saldoInicial) || 0;
   for (const m of estado.movimientos) s += efectoMovimiento(m);
@@ -98,12 +124,21 @@ function calcularResumen() {
   const limite = Number(cfg.limite) || 0;
   const saldo = saldoActual();
 
+  const pend = totalesPendientes();
+  const saldoPublicado = saldoPublicadoActual();
+  // El crédito disponible ya descuenta los gastos en proceso (así lo hace el banco)
+  const usado = saldoPublicado + pend.gastos;
+
   const r = {
     apr,
-    saldo,
+    saldo,                       // con todo (lo que vas a deber)
+    saldoPublicado,              // lo que ya refleja la tarjeta
+    pendGastos: pend.gastos,
+    pendPagos: pend.pagos,
+    pendCantidad: pend.cantidad,
     limite,
-    disponible: limite - saldo,
-    usoPorc: limite > 0 ? (saldo / limite) * 100 : 0,
+    disponible: limite - usado,
+    usoPorc: limite > 0 ? (usado / limite) * 100 : 0,
     interesDiario: Math.max(0, saldo) * tasaDiaria,
     ciclo: null,
     fechaPago: null

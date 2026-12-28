@@ -185,7 +185,8 @@ function conectarApp() {
       fecha: $('movFecha').value || hoyISO(),
       monto: Math.round(monto * 100) / 100,
       categoria: tipo === 'gasto' ? $('movCategoria').value : '',
-      descripcion: $('movDescripcion').value.trim()
+      descripcion: $('movDescripcion').value.trim(),
+      estado: $('movPendiente').checked ? 'pendiente' : 'publicado'
     }).catch(() => mostrarAviso(t('errorGuardar')));
     $('movMonto').value = '';
     $('movDescripcion').value = '';
@@ -193,9 +194,16 @@ function conectarApp() {
     mostrarAviso(tipo === 'gasto' ? t('gastoGuardado') : t('pagoGuardado'));
   });
 
-  // Borrar movimiento (en Inicio y en Movimientos)
+  // Marcar como procesado / borrar (en Inicio y en Movimientos)
   ['listaRecientes', 'listaMovimientos'].forEach(id => {
     $(id).addEventListener('click', e => {
+      const procesar = e.target.closest('[data-procesar]');
+      if (procesar) {
+        cambiarEstadoMovimiento(procesar.dataset.procesar, 'publicado')
+          .then(() => mostrarAviso(t('marcadoProcesado')))
+          .catch(() => mostrarAviso(t('errorGuardar')));
+        return;
+      }
       const boton = e.target.closest('[data-borrar]');
       if (!boton) return;
       if (confirm(t('borrarConfirm'))) {
@@ -204,6 +212,25 @@ function conectarApp() {
           .catch(() => mostrarAviso(t('errorGuardar')));
       }
     });
+  });
+
+  // Movimientos en proceso: ir a revisarlos y marcar todos
+  $('btnRevisarPend').addEventListener('click', () => {
+    filtros.categoria = '__pendiente';
+    mostrarVista('movimientos');
+    llenarFiltros();
+    renderMovimientos();
+  });
+
+  $('btnTodosProcesados').addEventListener('click', async () => {
+    const n = estado.movimientos.filter(m => m.estado === 'pendiente').length;
+    if (!n || !confirm(t('confirmTodos', { n }))) return;
+    try {
+      await marcarTodosProcesados();
+      mostrarAviso(t('todosProcesados'));
+    } catch (err) {
+      mostrarAviso(t('errorGuardar'));
+    }
   });
 
   // Filtros
@@ -360,6 +387,8 @@ function tipoSeleccionado() {
 
 function actualizarTipo() {
   const tipo = tipoSeleccionado();
+  // Los gastos casi siempre empiezan "En proceso"; los pagos se pueden marcar si hace falta
+  $('movPendiente').checked = tipo === 'gasto';
   $('campoCategoria').classList.toggle('oculto', tipo === 'pago');
   document.querySelectorAll('.tipo-toggle label').forEach(label => {
     label.classList.toggle('activo', label.querySelector('input').checked);

@@ -385,7 +385,9 @@ function construirExcel() {
   s1.altura(4, 22);
 
   const filasResumen = [
-    [t('saldoActual'), r.saldo, E.dinero],
+    [t('saldoActual'), r.saldoPublicado, E.dinero],
+    [t('xlEnProceso'), r.pendGastos - r.pendPagos, E.dinero],
+    [t('xlSaldoConProceso'), r.saldo, E.dinero],
     [t('xlLimite'), r.limite, E.dinero],
     [t('disponible'), r.disponible, E.dinero],
     [t('creditoUsado'), r.usoPorc / 100, E.porcentaje],
@@ -498,12 +500,12 @@ function construirExcel() {
   // ---------- Hoja 2: Movimientos ----------
   const s2 = nuevaHoja();
   s2.texto('A1', t('navMovimientos'), E.titulo);
-  s2.unir('A1:E1');
+  s2.unir('A1:F1');
   s2.altura(1, 34);
   s2.texto('A2', subtitulo, E.subtitulo);
-  s2.unir('A2:E2');
-  ['fecha', 'xlTipo', 'descripcion', 'categoria', 'monto'].forEach((k, i) => {
-    s2.texto(`${'ABCDE'[i]}4`, t(k), i === 4 ? E.encabezadoDer : E.encabezado);
+  s2.unir('A2:F2');
+  ['fecha', 'xlTipo', 'descripcion', 'categoria', 'monto', 'xlEstado'].forEach((k, i) => {
+    s2.texto(`${'ABCDEF'[i]}4`, t(k), i === 4 ? E.encabezadoDer : E.encabezado);
   });
   s2.altura(4, 22);
 
@@ -521,12 +523,13 @@ function construirExcel() {
     s2.texto(`C${f}`, m.descripcion || '', E.texto);
     s2.texto(`D${f}`, esPago ? '' : nombreCategoria(m.categoria), E.texto);
     s2.numero(`E${f}`, redondear(m.monto), esPago ? E.dineroVerde : E.dinero);
+    s2.texto(`F${f}`, m.estado === 'pendiente' ? t('enProceso') : t('xlProcesado'), E.texto);
   });
 
   let filtro = null;
   if (movs.length) {
     const ultima = 4 + movs.length;
-    filtro = `A4:E${ultima}`;
+    filtro = `A4:F${ultima}`;
     const totG = movs.filter(m => m.tipo !== 'pago').reduce((s, m) => s + m.monto, 0);
     const totP = movs.filter(m => m.tipo === 'pago').reduce((s, m) => s + m.monto, 0);
     const f1 = ultima + 2;
@@ -543,7 +546,7 @@ function construirExcel() {
   }
 
   const hoja2 = s2.xml({
-    columnas: [16, 12, 40, 22, 16],
+    columnas: [16, 12, 40, 22, 16, 16],
     color: 'FF10B981',
     congelar: 5,
     filtro
@@ -612,7 +615,7 @@ function construirExcel() {
       `<sheet name="${xmlEsc(nombreHoja1)}" sheetId="1" r:id="rId1"/>` +
       `<sheet name="${xmlEsc(nombreHoja2)}" sheetId="2" r:id="rId2"/>` +
       '</sheets>' +
-      (filtro ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">'${xmlEsc(nombreHoja2)}'!$A$4:$E$${4 + movs.length}</definedName></definedNames>` : '') +
+      (filtro ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">'${xmlEsc(nombreHoja2)}'!$A$4:$F$${4 + movs.length}</definedName></definedNames>` : '') +
       '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'
   });
   archivos.push({
